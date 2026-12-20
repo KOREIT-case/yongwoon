@@ -12,6 +12,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
   --navy: #224979;
+  --navy-deep: #0B192E;
   --navy-90: #1A3A61;
   --navy-60: #5B7BA4;
   --navy-20: #D0DAE6;
@@ -20,6 +21,7 @@
   --green-text: #5E7F1B;
   --green-20: #E5F0C7;
   --green-10: #F2F8E2;
+  --gold: #F4C97A;
   --text: #3E3A39;
   --text-2: #7A7876;
   --text-3: #B5B3B0;
@@ -29,305 +31,1083 @@
   --ok-bg: #EDF3E3;  --ok-text: #3F6B12;
   --info-bg: #E9EEF4; --info-text: #224979;
 }
+
 html { scroll-behavior: smooth; }
 body {
-  background: #FFFFFF; color: var(--text);
-  font-family: 'KOAROO', 'Pretendard', 'Noto Sans KR', sans-serif;
-  font-weight: 300; font-size: 16px; line-height: 1.65;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background: #FFFFFF;
+  color: var(--text);
+  font-family: 'KOAROO', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.65;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 strong, b { font-weight: 500; }
-.mono { font-family: 'Geist Mono', 'JetBrains Mono', 'D2Coding', monospace; }
 
-/* CI divider: navy line + short green segment at right */
+/* SCROLL PROGRESS LINE */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--navy), var(--green));
+  z-index: 200; transition: width .08s linear;
+}
+
+/* CI DIVIDER */
 .ci-line { position: relative; height: 2px; background: var(--navy); }
-.ci-line::after { content: ''; position: absolute; right: 0; top: 0; height: 2px; width: 14%; background: var(--green); }
+.ci-line::after { content: ''; position: absolute; right: 0; top: 0; height: 2px; width: 16%; background: var(--green); }
+.ci-line.light { background: rgba(255,255,255,.22); }
+.ci-line.light::after { background: var(--green); width: 22%; }
 
-/* HEADER */
+/* STICKY HEADER */
 header {
-  position: sticky; top: 0; z-index: 100; background: #FFFFFF;
-  border-bottom: 1px solid var(--border);
-  height: 60px; padding: 0 40px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+  height: 64px; padding: 0 40px;
   display: flex; align-items: center; justify-content: space-between;
+  background: rgba(11, 25, 46, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
 }
-.logo img { height: 30px; width: auto; display: block; }
-.nav { display: flex; gap: 28px; }
-.nav a {
-  font-size: 14px; font-weight: 500; color: var(--text-2); text-decoration: none;
-  padding: 19px 0; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s;
+header.scrolled {
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom-color: var(--border);
+  box-shadow: 0 4px 24px rgba(12, 28, 51, 0.06);
 }
-.nav a:hover { color: var(--navy); }
-.nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
+.logo { display: inline-flex; align-items: center; position: relative; height: 30px; }
+.logo img { height: 28px; width: auto; display: block; transition: opacity .25s ease; }
+.logo .logo-pos { position: absolute; left: 0; top: 1px; opacity: 0; }
+.logo .logo-neg { opacity: 1; }
+header.scrolled .logo .logo-pos { opacity: 1; }
+header.scrolled .logo .logo-neg { opacity: 0; }
 
-/* HERO (navy block — allowed for hero) */
-.hero { background: var(--navy); color: #FFFFFF; padding: 96px 40px 0; }
-.hero-inner { max-width: 960px; margin: 0 auto; }
+.header-right { display: flex; align-items: center; gap: 32px; }
+.section-nav { display: flex; gap: 20px; }
+.section-nav a {
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,.76);
+  text-decoration: none; transition: color .2s;
+}
+.section-nav a:hover { color: var(--green); }
+header.scrolled .section-nav a { color: var(--text-2); }
+header.scrolled .section-nav a:hover { color: var(--navy); }
+
+.nav { display: flex; gap: 22px; padding-left: 22px; border-left: 1px solid rgba(255,255,255,.18); }
+header.scrolled .nav { border-left-color: var(--border); }
+.nav a {
+  font-size: 14px; font-weight: 500; color: rgba(255,255,255,.78);
+  text-decoration: none; padding: 20px 0; border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.nav a:hover { color: #FFFFFF; }
+.nav a.active { color: #FFFFFF; border-bottom-color: var(--green); }
+header.scrolled .nav a { color: var(--text-2); }
+header.scrolled .nav a:hover { color: var(--navy); }
+header.scrolled .nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+/* =========================================================
+   ACT 1: DAEJEON YONGWOON 2.5D PARALLAX HERO
+   ========================================================= */
+.hero-stage {
+  position: relative;
+  height: 100vh;
+  min-height: 760px;
+  max-height: 1060px;
+  background: var(--navy-deep);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+}
+
+.parallax-world {
+  position: absolute;
+  inset: -4% -4%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.p-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.p-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+  user-select: none;
+}
+
+.layer-bg-aerial { z-index: 1; }
+.layer-glow {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 48% 38% at 50% 42%, rgba(244, 201, 122, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(11, 25, 46, 0.45) 0%, transparent 32%);
+  mix-blend-mode: screen;
+  animation: crownGlow 8s ease-in-out infinite alternate;
+}
+@keyframes crownGlow {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+/* Layer 3: GIANT WORDMARK GLIDING BEHIND THE YONGWOON NIGHT TOWERS */
+.layer-behind-type {
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(148px, 19.5vh, 225px);
+  padding-left: 4%;
+  text-align: center;
+}
+.giant-submark {
+  margin-bottom: 10px;
+  font-size: clamp(11px, 1.0vw, 13.5px);
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  color: rgba(233, 238, 244, 0.88);
+  text-transform: uppercase;
+  padding-left: 0.42em;
+  text-shadow: 0 2px 14px rgba(5, 14, 28, 0.85);
+}
+.giant-wordmark {
+  font-weight: 700;
+  font-size: clamp(36px, 6.4vw, 108px);
+  line-height: 0.96;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(226,236,248,0.88) 68%, rgba(244,201,122,0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 12px 34px rgba(5, 14, 28, 0.85));
+  user-select: none;
+}
+
+/* Layer 4: Pixel-accurate cutout of Yongwoon upper towers (IN FRONT OF wordmark) */
+.layer-fg-tower {
+  z-index: 4;
+  filter: drop-shadow(0 0 22px rgba(244, 201, 122, 0.14));
+}
+
+/* Layer 5: Directional vignette */
+.layer-vignette {
+  z-index: 5;
+  background:
+    linear-gradient(90deg, rgba(9, 20, 38, 0.88) 0%, rgba(9, 20, 38, 0.56) 36%, rgba(9, 20, 38, 0.08) 65%, transparent 100%),
+    linear-gradient(180deg, rgba(9, 20, 38, 0.56) 0%, transparent 18%, transparent 58%, rgba(9, 20, 38, 0.92) 92%, #0B192E 100%);
+}
+
+/* Hero Foreground Content */
+.hero-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(110px, 14vh, 150px) 40px 26px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.hero-copy-block {
+  max-width: 580px;
+  margin-bottom: clamp(24px, 4vh, 44px);
+}
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
-  font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--green);
-  margin-bottom: 28px;
+  font-size: 12px; font-weight: 500; letter-spacing: .12em; color: var(--green);
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 12px;
+  background: rgba(11, 25, 46, 0.65);
+  border: 1px solid rgba(167, 205, 72, 0.42);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
 }
-.eyebrow::before { content: ''; width: 24px; height: 2px; background: var(--green); }
-.hero h1 {
-  font-weight: 700; font-size: clamp(34px, 5vw, 60px); line-height: 1.15; letter-spacing: -0.02em;
-  max-width: 760px; margin-bottom: 22px;
+.eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+.hero-copy-block h1 {
+  font-weight: 700;
+  font-size: clamp(32px, 4.3vw, 54px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+  text-shadow: 0 8px 34px rgba(5, 14, 28, 0.85);
 }
-.hero-sub { font-size: 17px; font-weight: 300; color: var(--navy-20); max-width: 560px; line-height: 1.7; margin-bottom: 64px; }
+.hero-copy-block h1 .hl { color: var(--green); }
+.hero-sub {
+  font-size: clamp(14.5px, 1.25vw, 16.5px);
+  font-weight: 300;
+  color: rgba(235, 240, 247, 0.92);
+  line-height: 1.75;
+  text-shadow: 0 2px 16px rgba(5, 14, 28, 0.85);
+}
+
 .hero-kpis {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid rgba(255,255,255,.18);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(11, 25, 46, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(3, 10, 20, 0.55);
 }
-.kpi { padding: 28px 24px 36px 0; border-right: 1px solid rgba(255,255,255,.12); }
-.kpi + .kpi { padding-left: 24px; }
+.kpi {
+  padding: 22px 24px;
+  border-right: 1px solid rgba(255,255,255,.12);
+  transition: background .25s ease;
+}
+.kpi:hover { background: rgba(255,255,255,.05); }
 .kpi:last-child { border-right: 0; }
-.kpi .val { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin-bottom: 10px; }
+.kpi .val {
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
 .kpi .val.accent { color: var(--green); }
-.kpi .lbl { font-size: 13px; font-weight: 300; color: var(--navy-20); }
+.kpi .lbl { font-size: 12.8px; font-weight: 300; color: var(--navy-20); line-height: 1.45; }
 
-/* SECTIONS */
-.sec { padding: 96px 40px; }
+.hero-bottom-bar {
+  position: relative; z-index: 10;
+  max-width: 1180px; width: 100%; margin: 0 auto;
+  padding: 0 40px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.hero-disclaimer { font-size: 11px; color: rgba(208, 218, 230, 0.68); }
+.scroll-hint {
+  font-size: 11px; letter-spacing: 0.22em; color: rgba(208, 218, 230, 0.72);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.scroll-mouse {
+  width: 16px; height: 24px; border-radius: 8px;
+  border: 1.5px solid rgba(208, 218, 230, 0.55);
+  position: relative;
+}
+.scroll-mouse::after {
+  content: ''; position: absolute; left: 50%; top: 4px;
+  width: 2.5px; height: 5px; margin-left: -1.25px; border-radius: 2px;
+  background: var(--green);
+  animation: scrollWheel 1.8s ease-in-out infinite;
+}
+@keyframes scrollWheel {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* =========================================================
+   COMMON EDITORIAL SECTIONS
+   ========================================================= */
+.sec { padding: 100px 40px; position: relative; }
 .sec.alt { background: var(--bg); }
-.sec-inner { max-width: 960px; margin: 0 auto; }
-.sec-head { margin-bottom: 48px; }
-.sec-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--green-text); margin-bottom: 12px; }
-.sec-title { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--navy); margin-bottom: 20px; }
-.sec-head .ci-line { width: 96px; }
-
-/* WHY */
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
-.card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 6px; padding: 32px 28px; }
-.card .num { font-size: 12px; font-weight: 500; letter-spacing: .06em; color: var(--green-text); margin-bottom: 18px; }
-.card h4 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
-.card p { font-size: 14px; color: var(--text-2); line-height: 1.75; }
-.callout {
-  background: var(--navy-10); border-left: 3px solid var(--navy); border-radius: 0 6px 6px 0;
-  padding: 24px 28px; font-size: 15px; line-height: 1.8;
+.sec-inner { max-width: 1060px; margin: 0 auto; }
+.sec-head { margin-bottom: 44px; }
+.sec-head-flex {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;
 }
-.callout strong { color: var(--navy); }
-
-/* TIMELINE */
-.tl { border-top: 1px solid var(--border); }
-.tl-item { display: grid; grid-template-columns: 140px 1fr; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--border); }
-.tl-date { font-size: 13px; color: var(--text-2); padding-top: 4px; }
-.tl-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-.dot-fail { background: #FFFFFF; border: 2px solid var(--text-3); }
-.dot-turn { background: var(--green); box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--navy); }
-.dot-done { background: var(--navy); }
-.tl-title { font-size: 17px; font-weight: 700; color: var(--text); }
-.tag { font-size: 12px; font-weight: 500; letter-spacing: .04em; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
-.tag-err { background: var(--err-bg); color: var(--err-text); }
-.tag-info { background: var(--info-bg); color: var(--info-text); }
-.tag-ok { background: var(--ok-bg); color: var(--ok-text); }
-.tl-desc { font-size: 15px; color: var(--text-2); line-height: 1.8; max-width: 680px; }
-.tl-desc strong { color: var(--text); }
-
-/* SOLUTION */
-.sol { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.sol-top { padding: 40px 36px; background: #FFFFFF; }
-.sol-top h3 { font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; color: var(--navy); line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 16px; }
-.sol-top p { font-size: 15px; color: var(--text-2); line-height: 1.8; max-width: 720px; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); background: var(--bg); }
-.step { padding: 24px 22px; border-right: 1px solid var(--border); }
-.step:last-child { border-right: 0; }
-.step .s { font-size: 12px; font-weight: 500; letter-spacing: .06em; color: var(--green-text); margin-bottom: 10px; }
-.step.result .s { color: var(--navy); }
-.step p { font-size: 14px; color: var(--text); line-height: 1.7; }
-
-/* PARADIGM */
-.par { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 16px; align-items: stretch; }
-.par-box { border-radius: 6px; padding: 32px 28px; background: #FFFFFF; border: 1px solid var(--border); }
-.par-box.new { border: 2px solid var(--navy); }
-.par-label { font-size: 12px; font-weight: 500; letter-spacing: .08em; margin-bottom: 18px; color: var(--text-2); }
-.par-box.new .par-label { color: var(--navy); }
-.flow { list-style: none; font-size: 15px; }
-.flow li { padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); }
-.flow li:last-child { border-bottom: 0; }
-.par-box.new .flow li { color: var(--text); }
-.fail { color: var(--err-text); font-weight: 500; }
-.pass { color: var(--green-text); font-weight: 500; }
-.par-arrow { display: flex; align-items: center; justify-content: center; color: var(--navy); }
-.par-arrow svg { width: 28px; height: 28px; }
-
-/* QUOTE */
-.quote { max-width: 760px; margin: 0 auto; border-left: 3px solid var(--green); padding-left: 32px; }
-.quote p { font-size: clamp(20px, 2.4vw, 28px); font-weight: 300; line-height: 1.6; color: var(--navy); margin-bottom: 20px; letter-spacing: -0.01em; }
-.quote cite { font-style: normal; font-size: 14px; color: var(--text-2); }
-
-/* FOOTER (navy block allowed) */
-footer { background: var(--navy); color: rgba(255,255,255,.6); padding: 56px 40px 40px; }
-.foot { max-width: 960px; margin: 0 auto; }
-.foot-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.15); }
-.foot-top img { height: 28px; width: auto; }
-.foot-top span { font-size: 13px; color: rgba(255,255,255,.7); }
-.foot p { font-size: 12px; line-height: 1.8; }
-.foot .copy { margin-top: 24px; color: rgba(255,255,255,.4); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-
-/* REVEAL */
-.reveal { opacity: 0; transform: translateY(8px); transition: opacity .4s cubic-bezier(.16,1,.3,1), transform .4s cubic-bezier(.16,1,.3,1); }
-.reveal.visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
-
-@media (max-width: 720px) {
-  header { padding: 0 20px; }
-  .nav { gap: 18px; }
-  .hero { padding: 64px 20px 0; }
-  .hero-kpis { grid-template-columns: 1fr 1fr; }
-  .kpi { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.12); padding-left: 0 !important; }
-  .sec { padding: 64px 20px; }
-  .grid-3, .steps { grid-template-columns: 1fr; }
-  .step { border-right: 0; border-bottom: 1px solid var(--border); }
-  .tl-item { grid-template-columns: 1fr; gap: 8px; }
-  .par { grid-template-columns: 1fr; }
-  .par-arrow svg { transform: rotate(90deg); }
-  .quote { padding-left: 20px; }
-  footer { padding: 40px 20px 32px; }
+.sec-eyebrow {
+  font-size: 12px; font-weight: 500; letter-spacing: .12em;
+  color: var(--green-text); margin-bottom: 12px;
 }
+.sec-title {
+  font-size: clamp(26px, 3.3vw, 40px); font-weight: 700;
+  line-height: 1.22; letter-spacing: -0.025em; color: var(--navy); margin-bottom: 20px;
+}
+.sec-head .ci-line { width: 104px; }
 
-/* ── YONGWOON: KPI band ── */
-.kpi-band { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.kpi-head { padding: 40px 36px; background: #FFFFFF; border-bottom: 1px solid var(--border); }
-.kpi-head .big { font-size: clamp(56px, 8vw, 96px); font-weight: 700; color: var(--navy); line-height: 1; letter-spacing: -0.03em; }
-.kpi-head .big small { font-size: .42em; font-weight: 500; margin-left: 6px; }
-.kpi-head .desc { font-size: 15px; color: var(--text-2); margin-top: 12px; }
-.kpi-cells { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); }
-.kcell { padding: 28px 28px 32px; border-right: 1px solid var(--border); position: relative; }
+.milestone-pill {
+  background: var(--navy-10);
+  border: 1px solid var(--navy-20);
+  border-radius: 10px;
+  padding: 16px 20px;
+  min-width: 290px;
+  display: flex; align-items: center; gap: 16px;
+}
+.milestone-pill svg { width: 48px; height: 42px; flex-shrink: 0; }
+.milestone-pill .sp-title { font-size: 12px; font-weight: 700; color: var(--navy); letter-spacing: .03em; margin-bottom: 2px; }
+.milestone-pill .sp-desc { font-size: 13px; color: var(--text-2); }
+.milestone-pill .sp-desc strong { color: var(--navy); }
+
+/* ACT 2: KPI BAND */
+.note { font-size: 12px; color: var(--text-2); margin-top: 16px; line-height: 1.75; }
+.note.caution { margin: 0 0 8px; }
+.basis { font-size: 12.5px; font-weight: 500; color: var(--navy); text-align: right; margin-bottom: 10px; }
+
+.kpi-band {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 12px 40px rgba(34, 73, 121, 0.06);
+}
+.kpi-head {
+  padding: 40px 38px 34px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FD 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+}
+.kpi-head .big {
+  font-size: clamp(54px, 7.5vw, 88px); font-weight: 700;
+  color: var(--navy); line-height: 1; letter-spacing: -0.03em;
+}
+.kpi-head .big small { font-size: .4em; font-weight: 500; margin-left: 6px; color: var(--navy-60); }
+.kpi-head .desc { font-size: 15.5px; color: var(--text-2); margin-top: 12px; }
+.kpi-head .desc strong { color: var(--navy); font-weight: 700; }
+
+.split-pill {
+  min-width: 300px; flex: 1; max-width: 420px;
+}
+.split-bar {
+  height: 14px; border-radius: 999px; overflow: hidden;
+  display: flex; background: var(--navy-10); margin-bottom: 10px;
+}
+.split-seg-a {
+  width: 49.7%; background: var(--navy);
+  transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.16,1,.3,1);
+}
+.split-seg-b {
+  width: 50.3%; background: var(--green);
+  transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.16,1,.3,1) .15s;
+}
+.visible .split-seg-a, .visible .split-seg-b { transform: scaleX(1); }
+.split-legend {
+  display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2);
+}
+.split-legend strong { color: var(--navy); font-weight: 700; }
+.split-legend .g-txt { color: var(--green-text); font-weight: 700; }
+
+.kpi-cells { display: grid; grid-template-columns: repeat(3, 1fr); background: #FFFFFF; }
+.kcell {
+  padding: 32px 30px 34px; border-right: 1px solid var(--border); position: relative;
+  transition: background .25s ease;
+}
+.kcell:hover { background: #FAFCFF; }
 .kcell:last-child { border-right: 0; }
-.kcell .k-label { font-size: 12px; font-weight: 500; letter-spacing: .06em; color: var(--text-2); margin-bottom: 14px; }
-.kcell .k-num { font-size: 36px; font-weight: 700; color: var(--navy); line-height: 1; letter-spacing: -0.02em; margin-bottom: 8px; }
-.kcell .k-sub { font-size: 13px; color: var(--text-2); }
-.kcell .k-bar { height: 3px; background: var(--navy-20); margin-top: 18px; }
-.kcell .k-bar i { display: block; height: 100%; background: var(--navy); transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.16,1,.3,1); }
+.kcell .k-label { font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--green-text); margin-bottom: 14px; }
+.kcell .k-num { font-size: clamp(30px, 3vw, 38px); font-weight: 700; color: var(--navy); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 8px; }
+.kcell .k-sub { font-size: 14px; font-weight: 500; color: var(--text); }
+.kcell .k-vs { font-size: 12.5px; color: var(--text-2); margin-top: 8px; line-height: 1.55; }
+.kcell .k-bar { height: 4px; background: var(--navy-10); border-radius: 2px; margin-top: 20px; overflow: hidden; }
+.kcell .k-bar i { display: block; height: 100%; background: var(--navy); transform-origin: left; transform: scaleX(0); transition: transform .95s cubic-bezier(.16,1,.3,1); }
 .kcell.accent .k-num { color: var(--green-text); }
 .kcell.accent .k-bar i { background: var(--green); }
 .visible .k-bar i { transform: scaleX(1); }
 
-/* ── bars ── */
-.bars { display: grid; gap: 28px; margin-bottom: 56px; }
-.bar-row .bar-label { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
-.bar-row .bar-label strong { color: var(--navy); }
-.bar-row .bar-label .vs { color: var(--text-2); }
-.track { position: relative; height: 10px; background: var(--border); border-radius: 2px; overflow: hidden; }
-.fill { position: absolute; top: 0; left: 0; height: 100%; transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.16,1,.3,1); }
-.fill.a { background: var(--navy); }
-.fill.b { background: #C9CDD2; }
-.fill.g { background: var(--green); }
-.visible .fill { transform: scaleX(1); }
-.legend { display: flex; gap: 20px; font-size: 12px; color: var(--text-2); margin-top: -12px; margin-bottom: 40px; }
-.legend i { display: inline-block; width: 12px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+/* =========================================================
+   ACT 3: DARK NAVY INTERACTIVE 604억 BRIDGE & REAL PHOTO SHOWCASE
+   ========================================================= */
+.sec-showcase {
+  background: radial-gradient(ellipse 90% 70% at 50% 15%, #17355C 0%, #0C1C33 70%, #081324 100%);
+  color: #FFFFFF;
+  padding: 108px 40px;
+  overflow: hidden;
+  position: relative;
+}
+.sec-showcase .sec-eyebrow { color: var(--green); }
+.sec-showcase .sec-title { color: #FFFFFF; }
 
-/* ── table ── */
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-thead th { background: var(--navy-10); color: var(--navy); font-weight: 500; font-size: 13px; padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--navy-20); }
+.real-viewer-grid {
+  display: grid;
+  grid-template-columns: 1.28fr 0.72fr;
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.plate-stage {
+  position: relative;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(167, 205, 72, 0.45);
+  box-shadow: 0 28px 72px rgba(2, 8, 18, 0.65);
+  overflow: hidden;
+  transition: transform .22s ease-out;
+  will-change: transform;
+}
+.plate-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px;
+  background: #0E223D;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.plate-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.plate-tab {
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.05); color: var(--navy-20);
+  transition: all .2s ease;
+}
+.plate-tab:hover { border-color: rgba(167,205,72,.5); color: #FFFFFF; }
+.plate-tab.active {
+  background: var(--green); color: #0B192E; border-color: var(--green); font-weight: 700;
+}
+.zoom-btn {
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 6px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.08); color: #FFFFFF;
+  white-space: nowrap; transition: background .2s, opacity .2s;
+}
+.zoom-btn:hover { background: rgba(255,255,255,.18); }
+.zoom-btn.hidden { opacity: 0; pointer-events: none; }
+
+.plate-canvas {
+  position: relative;
+  aspect-ratio: 16 / 9.6;
+  background: #0B1B31;
+  overflow: hidden;
+}
+.plate-canvas.clickable { cursor: zoom-in; }
+
+.plate-slide {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity .38s ease, transform .42s cubic-bezier(.16,1,.3,1);
+  pointer-events: none;
+}
+.plate-slide.active {
+  opacity: 1; transform: scale(1); pointer-events: auto;
+}
+.plate-slide img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.plate-slide.contain img { object-fit: contain; background: #141B17; }
+
+/* Interactive 604억 Waterfall Chart Slide */
+.bridge-slide {
+  background: linear-gradient(160deg, #0E223D 0%, #09172A 100%);
+  padding: 20px 24px 16px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.bridge-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.bridge-head .bh-title { font-size: 14px; font-weight: 700; color: #FFFFFF; }
+.bridge-head .bh-sub { font-size: 11.5px; color: var(--navy-20); }
+.bridge-svg { width: 100%; height: auto; flex: 1; display: block; }
+.bridge-foot-note {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 11.5px; color: rgba(208, 218, 230, 0.8);
+  padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1);
+}
+.bridge-foot-note strong { color: var(--green); }
+
+.plate-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 11px 18px;
+  background: #F4F7FA;
+  border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-2);
+}
+.plate-footer strong { color: var(--navy); font-weight: 700; }
+
+/* Right Panel */
+.twin-panel h3 {
+  font-size: clamp(22px, 2.4vw, 29px);
+  font-weight: 700; line-height: 1.28; letter-spacing: -0.02em;
+  margin-bottom: 16px; color: #FFFFFF;
+}
+.twin-panel h3 span { color: var(--green); }
+.twin-panel > p {
+  font-size: 15px; color: var(--navy-20); line-height: 1.82; margin-bottom: 22px;
+}
+
+.plate-story-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(167, 205, 72, 0.32);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+.psc-badge {
+  display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+  color: var(--green); margin-bottom: 8px;
+}
+.psc-title { font-size: 16px; font-weight: 700; color: #FFFFFF; margin-bottom: 10px; }
+.psc-body { font-size: 13.8px; color: rgba(233, 238, 244, 0.88); line-height: 1.75; margin-bottom: 14px; }
+.psc-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12);
+}
+.psc-m .m-lbl { font-size: 11px; color: var(--navy-20); margin-bottom: 2px; }
+.psc-m .m-val { font-size: 17px; font-weight: 700; color: var(--green); }
+
+/* 4-STEP MATRIX */
+.steps-dark { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.step-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 26px 22px;
+  transition: transform .25s ease, border-color .25s ease, background .25s ease;
+}
+.step-card:hover { transform: translateY(-4px); border-color: rgba(167, 205, 72, 0.45); background: rgba(255, 255, 255, 0.08); }
+.step-card.result {
+  background: linear-gradient(160deg, rgba(167, 205, 72, 0.18) 0%, rgba(34, 73, 121, 0.35) 100%);
+  border-color: rgba(167, 205, 72, 0.55);
+}
+.step-card .s { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--green); margin-bottom: 12px; }
+.step-card p { font-size: 14px; color: rgba(233, 238, 244, 0.92); line-height: 1.75; }
+
+/* LIGHTBOX MODAL */
+.lightbox {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(8, 18, 34, 0.92);
+  backdrop-filter: blur(10px);
+  display: none; align-items: center; justify-content: center; padding: 28px;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner {
+  position: relative; max-width: 94vw; max-height: 90vh;
+  background: #0B192E; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.7);
+}
+.lightbox-inner img {
+  display: block; max-width: 92vw; max-height: 84vh; width: auto; height: auto; object-fit: contain;
+}
+.lightbox-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: rgba(11, 25, 46, 0.85); color: #FFFFFF; font-size: 20px; cursor: pointer;
+}
+
+/* =========================================================
+   ACT 4: DETAILED COMPARISON (BARS + TABLE)
+   ========================================================= */
+.bars-card {
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+  padding: 34px 32px 26px; margin-bottom: 28px;
+  box-shadow: 0 8px 28px rgba(12, 28, 51, 0.04);
+}
+.bars { display: grid; gap: 26px; margin-bottom: 24px; }
+.bar-row .bar-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 14.5px; color: var(--text-2); margin-bottom: 8px; gap: 12px; flex-wrap: wrap; }
+.bar-row .bar-label .b-name { font-weight: 700; color: var(--navy); }
+.bar-row .bar-label strong { color: var(--navy); font-weight: 700; }
+.bar-row .bar-label .vs { color: var(--text-2); }
+.track { position: relative; height: 11px; background: var(--navy-10); border-radius: 999px; overflow: hidden; }
+.fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 999px; transform-origin: left; transform: scaleX(0); transition: transform .95s cubic-bezier(.16,1,.3,1); }
+.fill.a { background: linear-gradient(90deg, var(--navy), #3264A0); }
+.fill.b { background: #C9CDD2; }
+.fill.g { background: linear-gradient(90deg, #7EA827, var(--green)); }
+.visible .fill { transform: scaleX(1); }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); padding-top: 14px; border-top: 1px solid var(--border); }
+.legend i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+.table-card {
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 8px 28px rgba(12, 28, 51, 0.04);
+}
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+thead th { background: var(--navy); color: #FFFFFF; font-weight: 500; font-size: 13px; padding: 15px 18px; text-align: right; }
 thead th:first-child, thead th:last-child { text-align: left; }
-tbody td { font-weight: 500; padding: 13px 16px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+thead th small { display: block; font-size: 11px; font-weight: 300; color: var(--navy-20); margin-top: 2px; }
+tbody td { font-weight: 500; padding: 14px 18px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
 tbody td:first-child { text-align: left; color: var(--text-2); }
 tbody td:last-child { text-align: left; color: var(--text-2); font-size: 13px; }
-tbody tr:hover td { background: rgba(233,238,244,.5); }
-tr.group td { background: #FFFFFF; color: var(--navy); font-weight: 500; font-size: 12px; letter-spacing: .06em; padding: 18px 16px 8px; border-bottom: 1px solid var(--navy-20); text-align: left; }
-tr.total td { font-weight: 500; color: var(--text); }
-tr.result td { background: var(--navy-10); font-weight: 500; color: var(--navy); border-bottom: 0; }
-.up { color: var(--green-text); font-weight: 500; }
-.down { color: var(--green-text); font-weight: 500; }
+tbody tr:hover td { background: rgba(233,238,244,.45); }
+tr.group td { background: var(--bg); color: var(--navy); font-weight: 700; font-size: 12px; letter-spacing: .06em; padding: 12px 18px; border-bottom: 1px solid var(--navy-20); text-align: left; }
+tr.total td { font-weight: 700; color: var(--text); }
+tr.result td { background: linear-gradient(90deg, var(--navy-10) 0%, #EEF6DC 100%); font-weight: 700; color: var(--navy); border-bottom: 0; font-size: 15.5px; }
+.up, .down { color: var(--green-text); font-weight: 700; }
 .neu { color: var(--text-2); }
-td small { color: var(--text-3); font-size: 12px; margin-left: 4px; }
-.note { font-size: 12px; color: var(--text-2); margin-top: 16px; line-height: 1.7; }
-.note.caution { margin: 0 0 12px; }
-.basis { font-size: 12px; font-weight: 500; color: var(--navy); text-align: right; margin-bottom: 8px; }
-.kcell .k-vs { font-size: 12px; color: var(--text-2); margin-top: 6px; line-height: 1.5; }
-thead th small { display: block; font-size: 11px; font-weight: 300; color: var(--text-2); }
+td small { color: var(--text-3); font-size: 12px; margin-left: 4px; font-weight: 300; }
 
-/* ── phases ── */
-.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.ph { background: #FFFFFF; border: 1px solid var(--border); border-radius: 6px; padding: 28px 24px; position: relative; }
-.ph .n { font-size: 12px; font-weight: 500; letter-spacing: .06em; color: var(--text-3); margin-bottom: 22px; }
-.ph .p { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-.ph .e { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
-.ph .d { font-size: 13px; color: var(--text-2); line-height: 1.7; }
-.ph.turn { border: 2px solid var(--navy); }
-.ph.turn::before { content: ''; position: absolute; top: -2px; left: 24px; width: 40px; height: 3px; background: var(--green); }
-.ph.turn .n { color: var(--green-text); }
+/* =========================================================
+   ACT 5: SCROLL-DRIVEN 4-PHASE TIMELINE
+   ========================================================= */
+.tl-wrap { position: relative; padding-left: 36px; }
+.tl-rail {
+  position: absolute; left: 11px; top: 20px; bottom: 20px; width: 2px;
+  background: var(--border);
+}
+.tl-rail-fill {
+  position: absolute; left: 0; top: 0; width: 100%; height: 0%;
+  background: linear-gradient(180deg, #C75D5B 0%, var(--green) 42%, var(--navy) 100%);
+  transition: height .15s linear;
+}
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 28px;
+  padding: 28px 28px;
+  margin-bottom: 18px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease;
+}
+.tl-item:hover { transform: translateX(4px); box-shadow: 0 12px 32px rgba(34, 73, 121, 0.07); }
+.tl-item.turn {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F3F8E9 100%);
+  border: 1.5px solid var(--navy);
+  box-shadow: 0 14px 36px rgba(34, 73, 121, 0.1);
+}
+.tl-item.final {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FA 100%);
+  border: 1.5px solid rgba(34, 73, 121, 0.35);
+}
+.tl-node {
+  position: absolute; left: -31px; top: 34px;
+  width: 14px; height: 14px; border-radius: 50%; z-index: 2;
+}
+.node-fail { background: #FFFFFF; border: 2.5px solid #C75D5B; }
+.node-turn { background: var(--green); box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 6px var(--navy), 0 0 18px rgba(167,205,72,0.8); }
+.node-done { background: var(--navy); box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5.5px var(--navy-20); }
+
+.tl-step-col .st-num { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--green-text); margin-bottom: 4px; }
+.tl-step-col .st-phase { font-size: 19px; font-weight: 700; color: var(--navy); }
+.tl-mark { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.tl-title { font-size: 17.5px; font-weight: 700; color: var(--text); }
+.tl-item.turn .tl-title, .tl-item.final .tl-title { color: var(--navy); }
+.tag { font-size: 12px; font-weight: 500; letter-spacing: .04em; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
+.tag-err { background: var(--err-bg); color: var(--err-text); }
+.tag-info { background: var(--navy); color: var(--green); }
+.tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+.tl-desc { font-size: 15px; color: var(--text-2); line-height: 1.82; }
+.tl-desc strong { color: var(--text); font-weight: 700; }
+
+/* =========================================================
+   ACT 6: FINALE — REAL 2020.12 COMPLETED AERIAL PHOTOGRAPH
+   ========================================================= */
+.finale-stage {
+  position: relative;
+  min-height: 620px;
+  background: var(--navy-deep);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 108px 40px 36px;
+  color: #FFFFFF;
+}
+.finale-world {
+  position: absolute; inset: -5% -4%; pointer-events: none; overflow: hidden;
+}
+.finale-world .p-layer img {
+  object-position: center 42%;
+  filter: saturate(0.88) brightness(0.76) contrast(1.06);
+}
+.finale-vignette {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 78% 62% at 50% 42%, rgba(9, 20, 38, 0.68) 0%, rgba(9, 20, 38, 0.36) 55%, rgba(9, 20, 38, 0.72) 100%),
+    linear-gradient(180deg, rgba(11, 25, 46, 0.72) 0%, rgba(11, 25, 46, 0.25) 38%, rgba(11, 25, 46, 0.55) 82%, var(--navy) 100%);
+}
+.finale-quote {
+  position: relative; z-index: 10;
+  max-width: 820px;
+  text-align: center;
+  margin-top: 24px;
+}
+.finale-quote .fq-badge {
+  display: inline-block;
+  font-size: 12px; font-weight: 500; letter-spacing: .12em;
+  color: var(--green); margin-bottom: 20px;
+  padding: 5px 14px; border-radius: 999px;
+  background: rgba(11, 25, 46, 0.72);
+  border: 1px solid rgba(167, 205, 72, 0.42);
+}
+.finale-quote p {
+  font-size: clamp(20px, 2.6vw, 31px);
+  font-weight: 500; line-height: 1.62; letter-spacing: -0.015em;
+  color: #FFFFFF;
+  text-shadow: 0 8px 34px rgba(4, 12, 24, 0.9);
+  margin-bottom: 24px;
+}
+.finale-quote cite {
+  font-style: normal;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 500; color: #FFFFFF;
+  padding: 7px 20px; border-radius: 999px;
+  background: rgba(11, 25, 46, 0.74);
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(8px);
+}
+.finale-caption {
+  position: relative; z-index: 10;
+  font-size: 11.5px; color: rgba(230, 238, 248, 0.8);
+  text-align: center;
+  margin-top: 120px;
+  text-shadow: 0 2px 10px rgba(4, 12, 24, 0.85);
+}
+
+/* FOOTER (Official KOREIT Navy Block) */
+footer { background: var(--navy); color: rgba(255,255,255,.68); padding: 56px 40px 44px; }
+.foot { max-width: 1060px; margin: 0 auto; }
+.foot-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px;
+  margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.foot-top img { height: 28px; width: auto; }
+.foot-top span { font-size: 13px; color: rgba(255,255,255,.75); }
+.foot p { font-size: 12px; line-height: 1.85; }
+.foot .copy {
+  margin-top: 24px; color: rgba(255,255,255,.45);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .65s cubic-bezier(.16,1,.3,1), transform .65s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .layer-glow, .scroll-mouse::after { animation: none; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .section-nav { display: none; }
+  .nav { padding-left: 0; border-left: 0; }
+  .real-viewer-grid { grid-template-columns: 1fr; }
+  .steps-dark { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 720px) {
-  .kpi-cells, .phases { grid-template-columns: 1fr; }
-  .kcell { border-right: 0; border-bottom: 1px solid var(--border); }
+  header { padding: 0 18px; height: 56px; }
+  .logo img { height: 24px; }
+  .nav { gap: 14px; }
+  .nav a { font-size: 13px; padding: 17px 0; }
+  .hero-stage { height: auto; min-height: 100svh; max-height: none; }
+  .layer-behind-type { padding-top: 112px; }
+  .giant-wordmark { font-size: 8.8vw; }
+  .hero-content { padding: 145px 20px 20px; }
+  .hero-kpis { grid-template-columns: 1fr 1fr; }
+  .kpi { padding: 18px 16px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .kpi:nth-child(odd) { border-right: 1px solid rgba(255,255,255,.12); }
+  .kpi:nth-last-child(-n+2) { border-bottom: 0; }
+  .hero-bottom-bar { padding: 0 20px 14px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sec, .sec-showcase { padding: 68px 20px; }
+  .kpi-head { padding: 28px 22px; }
+  .kpi-cells, .steps-dark { grid-template-columns: 1fr; }
+  .kcell { border-right: 0; border-bottom: 1px solid var(--border); padding: 24px 22px; }
+  .kcell:last-child { border-bottom: 0; }
+  .bars-card { padding: 24px 18px; }
   table { font-size: 13px; }
-  thead th, tbody td { padding: 10px 8px; }
-  tbody td:last-child { display: none; } thead th:last-child { display: none; }
+  thead th, tbody td { padding: 11px 10px; }
+  tbody td:last-child, thead th:last-child { display: none; }
+  .tl-wrap { padding-left: 24px; }
+  .tl-rail { left: 7px; }
+  .tl-node { left: -24px; top: 26px; width: 12px; height: 12px; }
+  .tl-item { grid-template-columns: 1fr; gap: 8px; padding: 22px 18px; }
+  .finale-stage { min-height: 500px; padding: 72px 20px 28px; }
+  footer { padding: 40px 20px 32px; }
 }
 </style>
-
 </head>
 <body>
 
-<header>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header id="siteHeader">
   <a href="https://koreit-case.github.io/" class="logo" aria-label="한국토지신탁 사례 홈">
-    <img src="sig_pos.png" alt="한국토지신탁 (KOREIT)">
+    <img src="sig_neg.png" alt="한국토지신탁 (KOREIT)" class="logo-neg">
+    <img src="sig_pos.png" alt="한국토지신탁 (KOREIT)" class="logo-pos">
   </a>
-  <nav class="nav">
-    <a href="https://koreit-case.github.io/jangmi/">여의도 장미</a>
-    <a href="https://koreit-case.github.io/yongwoon/" class="active">대전 용운주공</a>
-  </nav>
+  <div class="header-right">
+    <div class="section-nav">
+      <a href="#kpi">핵심 성과</a>
+      <a href="#showcase">604억 가치 분석</a>
+      <a href="#compare">상세 비교</a>
+      <a href="#timeline">추진 경과</a>
+    </div>
+    <nav class="nav">
+      <a href="https://koreit-case.github.io/jangmi/">여의도 장미</a>
+      <a href="https://koreit-case.github.io/yongwoon/" class="active">대전 용운주공</a>
+    </nav>
+  </div>
 </header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-inner">
-    <div class="eyebrow">CASE STUDY · 대전 용운주공 재건축</div>
-    <h1>조합에서 신탁으로,<br>604억원의 차이</h1>
-    <p class="hero-sub">수익성 부족으로 정체됐던 재건축사업. 한국토지신탁이 사업시행자로 전환한 뒤 수입 증가와 비용 절감을 동시에 실현했습니다.</p>
+<!-- =========================================================
+     ACT 1: AUTHENTIC DAEJEON YONGWOON 2.5D PARALLAX HERO
+     ========================================================= -->
+<section class="hero-stage" id="heroStage">
+  <div class="parallax-world" aria-hidden="true">
+    <!-- Layer 1: Official Daejeon Yongwoon Night Aerial Rendering -->
+    <div class="p-layer layer-bg-aerial" data-lock="scene">
+      <img src="assets_real/yongwoon_hero_full.jpg" alt="">
+    </div>
+    <!-- Layer 2: Subtle golden architectural shimmer -->
+    <div class="p-layer layer-glow" data-lock="scene"></div>
+    <!-- Layer 3: GIANT WORDMARK GLIDING BEHIND THE YONGWOON LANDMARK TOWERS -->
+    <div class="p-layer layer-behind-type" id="heroBehindType">
+      <div class="giant-submark">KOREIT · RECONSTRUCTION</div>
+      <div class="giant-wordmark">DAEJEON YONGWOON</div>
+    </div>
+    <!-- Layer 4: Pixel-accurate cutout of upper towers (locked to Layer 1 so ZERO seam/ghosting) -->
+    <div class="p-layer layer-fg-tower" data-lock="scene">
+      <img src="assets_real/yongwoon_hero_towers_fg.png" alt="대전 용운주공 재건축 야경 조감도">
+    </div>
+    <!-- Layer 5: Directional vignette -->
+    <div class="p-layer layer-vignette"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-copy-block">
+      <div class="eyebrow">CASE STUDY · 대전 용운주공 재건축</div>
+      <h1>조합에서 신탁으로,<br><span class="hl">604억원</span>의 차이</h1>
+      <p class="hero-sub">수익성 부족으로 정체됐던 재건축사업. 한국토지신탁 참여 이후 수입 증가와 비용 절감을 동시에 실현했습니다.</p>
+    </div>
+
     <div class="hero-kpis">
       <div class="kpi"><div class="val accent" data-count="604" data-suffix="억">0억</div><div class="lbl">총 이익 개선 (조합방식 사업재개 가정 대비)</div></div>
       <div class="kpi"><div class="val" data-count="2267" data-suffix="세대">0세대</div><div class="lbl">준공 규모</div></div>
-      <div class="kpi"><div class="val">120.37%</div><div class="lbl">신탁방식 비례율</div></div>
-      <div class="kpi"><div class="val">+6,500만원</div><div class="lbl">조합원 1인당 추가 수익</div></div>
+      <div class="kpi"><div class="val" data-decimal="120.37" data-suffix="%">0%</div><div class="lbl">신탁방식 비례율</div></div>
+      <div class="kpi"><div class="val" data-prefix="약 +" data-count="6500" data-suffix="만원">약 +0만원</div><div class="lbl">조합원 1인당 추가 수익</div></div>
     </div>
+  </div>
+
+  <div class="hero-bottom-bar">
+    <span class="hero-disclaimer">※ 대전 용운주공 재건축(e편한세상 대전에코포레) 조감도 · 2,267세대 준공 완료</span>
+    <span class="scroll-hint" aria-hidden="true"><span class="scroll-mouse"></span>SCROLL</span>
   </div>
 </section>
 
-<!-- KPI -->
-<section class="sec">
+<!-- =========================================================
+     ACT 2: CORE PERFORMANCE — 604억원의 차이
+     ========================================================= -->
+<section class="sec" id="kpi">
   <div class="sec-inner">
-    <div class="sec-head reveal">
-      <div class="sec-eyebrow">핵심 성과</div>
-      <h2 class="sec-title">조합방식 대비 무엇이 달라졌나</h2>
-      <div class="ci-line"></div>
+    <div class="sec-head sec-head-flex reveal">
+      <div>
+        <div class="sec-eyebrow">핵심 성과</div>
+        <h2 class="sec-title">조합방식 대비<br>무엇이 달라졌나</h2>
+        <div class="ci-line"></div>
+      </div>
+      <div class="milestone-pill">
+        <svg viewBox="0 0 48 42" fill="none" aria-hidden="true">
+          <rect x="4" y="24" width="8" height="14" rx="2" fill="#D0DAE6"/>
+          <rect x="18" y="16" width="8" height="22" rx="2" fill="#224979"/>
+          <rect x="32" y="6" width="10" height="32" rx="2" fill="#A7CD48"/>
+          <path d="M6 19 L21 11 L36 4" stroke="#224979" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+        </svg>
+        <div>
+          <div class="sp-title">한국토지신탁 참여 대단지 준공</div>
+          <div class="sp-desc">2,267세대 준공 완료 · 비례율 <strong>120.37%</strong></div>
+        </div>
+      </div>
     </div>
+
     <p class="note caution reveal">※ 상기 내용은 특정 시점의 사례로서 타 사업장과 다를 수 있으며, 실제 계획 수립 후 사업시행계획인가 등을 거쳐 변동될 수 있습니다.</p>
     <p class="basis reveal">※ 신탁방식 수치는 최종 관리처분인가 기준</p>
+
     <div class="kpi-band reveal">
       <div class="kpi-head">
-        <div class="big">604<small>억원</small></div>
-        <div class="desc">수입 증가 300억 + 사업비 절감 304억</div>
+        <div>
+          <div class="big"><span data-count="604">604</span><small>억원</small></div>
+          <div class="desc"><strong>수입 증가 300억</strong> + <strong>사업비 절감 304억</strong></div>
+        </div>
+        <div class="split-pill">
+          <div class="split-bar">
+            <div class="split-seg-a"></div>
+            <div class="split-seg-b"></div>
+          </div>
+          <div class="split-legend">
+            <span>수입 증가 <strong>+300억 (49.7%)</strong></span>
+            <span>사업비 절감 <span class="g-txt">−304억 (50.3%)</span></span>
+          </div>
+        </div>
       </div>
+
       <div class="kpi-cells">
         <div class="kcell">
-          <div class="k-label">수입 증가</div>
-          <div class="k-num" data-count="300" data-suffix="억">0억</div>
+          <div class="k-label">01 · 수입 증가</div>
+          <div class="k-num" data-prefix="+" data-count="300" data-suffix="억">+0억</div>
           <div class="k-sub">사업수입 5.9% 증가</div>
           <div class="k-vs">5,101억원(조합방식 사업재개 가정) VS 5,401억원(신탁방식)</div>
-          <div class="k-bar"><i style="width:60%"></i></div>
+          <div class="k-bar"><i style="width:62%"></i></div>
         </div>
         <div class="kcell accent">
-          <div class="k-label">사업비 절감</div>
-          <div class="k-num" data-count="304" data-suffix="억">0억</div>
+          <div class="k-label">02 · 사업비 절감</div>
+          <div class="k-num" data-prefix="−" data-count="304" data-suffix="억">−0억</div>
           <div class="k-sub">총 사업비 6.5% 절감</div>
           <div class="k-vs">4,653억원(조합방식 사업재개 가정) VS 4,349억원(신탁방식)</div>
-          <div class="k-bar"><i style="width:65%"></i></div>
+          <div class="k-bar"><i style="width:68%"></i></div>
         </div>
         <div class="kcell">
-          <div class="k-label">조합원 1인당</div>
-          <div class="k-num">+6,500만원</div>
+          <div class="k-label">03 · 조합원 1인당</div>
+          <div class="k-num" data-prefix="약 +" data-count="6500" data-suffix="만원">약 +0만원</div>
           <div class="k-sub">추가 수익 발생</div>
           <div class="k-vs">4,851만원(조합방식 사업재개 가정) VS 11,386만원(신탁방식)</div>
-          <div class="k-bar"><i style="width:70%"></i></div>
+          <div class="k-bar"><i style="width:78%"></i></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- COMPARE -->
-<section class="sec alt">
+<!-- =========================================================
+     ACT 3: DARK NAVY INTERACTIVE 604억 VALUE BRIDGE & REAL ARCHIVE
+     ========================================================= -->
+<section class="sec-showcase" id="showcase">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">한국토지신탁의 솔루션</div>
+      <h2 class="sec-title">604억원의 차이는 어디서 만들어졌나</h2>
+      <div class="ci-line light"></div>
+    </div>
+
+    <div class="real-viewer-grid reveal">
+      <!-- Interactive Stage -->
+      <div class="plate-stage" id="plateStage">
+        <div class="plate-toolbar">
+          <div class="plate-tabs" role="tablist">
+            <button type="button" class="plate-tab active" data-plate="0">① 604억 가치 브리지</button>
+            <button type="button" class="plate-tab" data-plate="1">② 완공 전경 (실사)</button>
+            <button type="button" class="plate-tab" data-plate="2">③ 완공 주동 (실사)</button>
+            <button type="button" class="plate-tab" data-plate="3">④ 단지 배치도</button>
+          </div>
+          <button type="button" class="zoom-btn hidden" id="openZoomBtn">크게 보기 ⤢</button>
+        </div>
+
+        <div class="plate-canvas" id="plateCanvas">
+          <!-- Slide 0: Interactive SVG Waterfall Value Bridge -->
+          <div class="plate-slide bridge-slide active" data-idx="0">
+            <div class="bridge-head">
+              <div class="bh-title">조합방식(재개 가정) 대비 신탁방식 순이익 개선 구조</div>
+              <div class="bh-sub">단위: 억원 · 최종 관리처분인가 기준</div>
+            </div>
+            <svg class="bridge-svg" viewBox="0 0 680 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="604억원 가치 창출 브리지 차트">
+              <!-- Gridlines -->
+              <line x1="36" y1="252" x2="648" y2="252" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+              <line x1="36" y1="192" x2="648" y2="192" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+              <line x1="36" y1="132" x2="648" y2="132" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+              <line x1="36" y1="72"  x2="648" y2="72"  stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+
+              <!-- Scale: 0 at y=252, 850억 -> height 212px (0.2494 px/억) -->
+              <!-- 1. 사업수입 증가 +300억 (0 -> 300: y 252 -> 177) -->
+              <rect x="52" y="177" width="84" height="75" rx="6" fill="#3C73B5"/>
+              <text x="94" y="167" text-anchor="middle" fill="#A9C8EC" font-size="14" font-weight="700">+300억</text>
+              <text x="94" y="274" text-anchor="middle" fill="#E9EEF4" font-size="12.5" font-weight="500">사업수입 증가</text>
+              <text x="94" y="292" text-anchor="middle" fill="rgba(208,218,230,0.68)" font-size="10.5">5,101 → 5,401억</text>
+
+              <!-- Connector 1->2 -->
+              <line x1="136" y1="177" x2="176" y2="177" stroke="rgba(255,255,255,0.32)" stroke-dasharray="3 3"/>
+
+              <!-- 2. 도급공사비 절감 +508억 (300 -> 808: y 177 -> 50) -->
+              <rect x="176" y="50" width="84" height="127" rx="6" fill="#A7CD48"/>
+              <text x="218" y="40" text-anchor="middle" fill="#C7E678" font-size="15" font-weight="700">+508억</text>
+              <text x="218" y="274" text-anchor="middle" fill="#E9EEF4" font-size="12.5" font-weight="500">도급공사비 절감</text>
+              <text x="218" y="292" text-anchor="middle" fill="rgba(208,218,230,0.68)" font-size="10.5">@376만 → @332만</text>
+
+              <!-- Connector 2->3 -->
+              <line x1="260" y1="50" x2="300" y2="50" stroke="rgba(255,255,255,0.32)" stroke-dasharray="3 3"/>
+
+              <!-- 3. 기타 사업비 -44억 (808 -> 764: y 50 -> 61) -->
+              <rect x="300" y="50" width="84" height="13" rx="4" fill="#7A8CA3"/>
+              <text x="342" y="40" text-anchor="middle" fill="#D0DAE6" font-size="13.5" font-weight="700">−44억</text>
+              <text x="342" y="274" text-anchor="middle" fill="#E9EEF4" font-size="12.5" font-weight="500">기타 사업비</text>
+              <text x="342" y="292" text-anchor="middle" fill="rgba(208,218,230,0.68)" font-size="10.5">1,236 → 1,280억</text>
+
+              <!-- Connector 3->4 -->
+              <line x1="384" y1="63" x2="424" y2="63" stroke="rgba(255,255,255,0.32)" stroke-dasharray="3 3"/>
+
+              <!-- 4. 신탁보수 -160억 (764 -> 604: y 63 -> 102) -->
+              <rect x="424" y="63" width="84" height="39" rx="5" fill="#E07A74"/>
+              <text x="466" y="53" text-anchor="middle" fill="#F6ACA7" font-size="13.5" font-weight="700">−160억</text>
+              <text x="466" y="274" text-anchor="middle" fill="#E9EEF4" font-size="12.5" font-weight="500">신탁보수 반영</text>
+              <text x="466" y="292" text-anchor="middle" fill="rgba(208,218,230,0.68)" font-size="10.5">신탁방식 보수</text>
+
+              <!-- Connector 4->5 -->
+              <line x1="508" y1="102" x2="548" y2="102" stroke="rgba(167,205,72,0.7)" stroke-dasharray="3 3"/>
+
+              <!-- 5. 순이익 개선 합계 +604억 (0 -> 604: y 252 -> 102) -->
+              <defs>
+                <linearGradient id="netGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#A7CD48"/>
+                  <stop offset="100%" stop-color="#2B5B96"/>
+                </linearGradient>
+              </defs>
+              <rect x="548" y="102" width="90" height="150" rx="7" fill="url(#netGrad)" stroke="#C7E678" stroke-width="1.5"/>
+              <text x="593" y="88" text-anchor="middle" fill="#A7CD48" font-size="18" font-weight="700">+604억</text>
+              <text x="593" y="274" text-anchor="middle" fill="#A7CD48" font-size="13" font-weight="700">총 이익 개선</text>
+              <text x="593" y="292" text-anchor="middle" fill="rgba(233,238,244,0.88)" font-size="10.5">비례율 +69.09%p</text>
+            </svg>
+            <div class="bridge-foot-note">
+              <span>신탁보수(160억) 반영 후에도 공사비 절감(508억)·수입 증가(300억)로 <strong>+604억 순개선</strong></span>
+              <span>분양대상 조합원 924세대</span>
+            </div>
+          </div>
+
+          <!-- Slide 1: Real Completion Aerial Photo (Wide) -->
+          <div class="plate-slide" data-idx="1">
+            <img src="assets_real/yongwoon_complete_wide.jpg" alt="대전 용운주공 재건축(e편한세상 대전에코포레) 2020년 12월 실제 완공 전경">
+          </div>
+
+          <!-- Slide 2: Real Completion Aerial Photo (Close-up) -->
+          <div class="plate-slide" data-idx="2">
+            <img src="assets_real/yongwoon_complete_close.jpg" alt="대전 용운주공 재건축(e편한세상 대전에코포레) 2020년 12월 실제 완공 주동 모습">
+          </div>
+
+          <!-- Slide 3: Official Site Plan -->
+          <div class="plate-slide contain" data-idx="3">
+            <img src="assets_real/yongwoon_siteplan.jpg" alt="대전 용운주공 재건축 공식 단지 배치도">
+          </div>
+        </div>
+
+        <div class="plate-footer">
+          <span id="plateCaption"><strong>재무 구조 분석 · 최종 관리처분인가 기준</strong> — 수입 +300억 · 공사비 −508억 · 기타/신탁보수 +204억 = 순개선 +604억</span>
+          <span id="plateHint">탭을 눌러 실사·배치도 확인</span>
+        </div>
+      </div>
+
+      <!-- Right Editorial Explanation -->
+      <div class="twin-panel">
+        <h3>신탁보수를 반영하고도<br><span>+604억원</span>의 순이익 개선</h3>
+        <p>조합방식 추진 당시 수익성 부족으로 멈춰 서 있던 사업에 한국토지신탁이 참여하면서 도급공사비를 3.3㎡당 376만원에서 332만원으로 낮추고 분양 수입을 끌어올렸습니다. 그 결과 신탁보수 160억원을 반영하고도 604억원의 순이익 개선과 2,267세대 준공을 이뤄냈습니다.</p>
+
+        <div class="plate-story-card" id="plateStory">
+          <div class="psc-badge" id="pscBadge">분석 자료 01 · 604억원 가치 창출 브리지</div>
+          <div class="psc-title" id="pscTitle">도급공사비 508억 절감과 수입 300억 증대의 동시 실현</div>
+          <p class="psc-body" id="pscBody">총 사업비에서 신탁보수(160억)와 기타 사업비(+44억)가 반영되었음에도, 도급공사비를 508억원 낮춰 총 사업비를 304억원 절감했고 사업수입 300억원 증가를 더해 604억원의 차이를 만들었습니다.</p>
+          <div class="psc-metrics">
+            <div class="psc-m"><div class="m-lbl" id="mLbl1">도급공사비 절감</div><div class="m-val" id="mVal1">−508억원</div></div>
+            <div class="psc-m"><div class="m-lbl" id="mLbl2">비례율 상승폭</div><div class="m-val" id="mVal2">+69.09%p</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps-dark reveal">
+      <div class="step-card"><div class="s">STEP 01</div><p>수익성 부족으로 정체되었던 조합 추진 재건축에 한국토지신탁 참여로 전환</p></div>
+      <div class="step-card"><div class="s">STEP 02</div><p>도급공사비 재산정(@376만원 → @332만원)으로 공사비 508억원 대폭 절감</p></div>
+      <div class="step-card"><div class="s">STEP 03</div><p>분양단가 조정 및 사업비 구조 최적화로 사업수입 300억원 추가 확보</p></div>
+      <div class="step-card result"><div class="s">RESULT</div><p>총 이익 +604억원 · 비례율 120.37% · 조합원 1인당 약 +6,500만원 추가 수익 및 2,267세대 준공 완료</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진·도면 확대 보기">
+  <div class="lightbox-inner">
+    <button type="button" class="lightbox-close" id="closeLightbox" aria-label="닫기">×</button>
+    <img src="" alt="확대 보기" id="lightboxImg">
+  </div>
+</div>
+
+<!-- =========================================================
+     ACT 4: DETAILED COMPARISON (COMBINATION vs TRUST)
+     ========================================================= -->
+<section class="sec alt" id="compare">
   <div class="sec-inner">
     <div class="sec-head reveal">
       <div class="sec-eyebrow">상세 비교</div>
@@ -335,90 +1115,134 @@ thead th small { display: block; font-size: 11px; font-weight: 300; color: var(-
       <div class="ci-line"></div>
     </div>
 
-    <div class="bars reveal">
-      <div class="bar-row">
-        <div class="bar-label"><span>사업 수입</span><span><strong>신탁 5,401억</strong> <span class="vs">· 조합 5,101억</span></span></div>
-        <div class="track"><div class="fill a" style="width:100%"></div></div>
-        <div class="track" style="margin-top:4px;"><div class="fill b" style="width:94.4%"></div></div>
+    <div class="bars-card reveal">
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-label"><span class="b-name">사업 수입</span><span><strong>신탁 5,401억</strong> <span class="vs">· 조합 5,101억 (+300억)</span></span></div>
+          <div class="track"><div class="fill a" style="width:100%"></div></div>
+          <div class="track" style="margin-top:5px;"><div class="fill b" style="width:94.4%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span class="b-name">사업비</span><span><strong>신탁 4,349억</strong> <span class="vs">· 조합 4,653억 (−304억)</span></span></div>
+          <div class="track"><div class="fill g" style="width:93.5%"></div></div>
+          <div class="track" style="margin-top:5px;"><div class="fill b" style="width:100%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span class="b-name">비례율</span><span><strong>신탁 120.37%</strong> <span class="vs">· 조합 51.28% (+69.09%p)</span></span></div>
+          <div class="track"><div class="fill a" style="width:100%"></div></div>
+          <div class="track" style="margin-top:5px;"><div class="fill b" style="width:42.6%"></div></div>
+        </div>
       </div>
-      <div class="bar-row">
-        <div class="bar-label"><span>사업비</span><span><strong>신탁 4,349억</strong> <span class="vs">· 조합 4,653억</span></span></div>
-        <div class="track"><div class="fill g" style="width:93.5%"></div></div>
-        <div class="track" style="margin-top:4px;"><div class="fill b" style="width:100%"></div></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label"><span>비례율</span><span><strong>신탁 120.37%</strong> <span class="vs">· 조합 51.28%</span></span></div>
-        <div class="track"><div class="fill a" style="width:100%"></div></div>
-        <div class="track" style="margin-top:4px;"><div class="fill b" style="width:42.6%"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--navy)"></i>신탁방식</span>
+        <span><i style="background:var(--green)"></i>신탁방식 (절감)</span>
+        <span><i style="background:#C9CDD2"></i>조합방식 (사업재개 가정)</span>
       </div>
     </div>
-    <div class="legend reveal"><span><i style="background:var(--navy)"></i>신탁방식</span><span><i style="background:var(--green)"></i>신탁방식 (절감)</span><span><i style="background:#C9CDD2"></i>조합방식 (사업재개 가정)</span></div>
 
-    <div class="reveal" style="overflow-x:auto;">
-    <table>
-      <thead>
-        <tr><th>구분</th><th>조합방식<small>사업재개 가정</small></th><th>신탁방식<small>최종 관리처분인가</small></th><th>차이</th><th>비고</th></tr>
-      </thead>
-      <tbody>
-        <tr class="group"><td colspan="5">사업 수입</td></tr>
-        <tr class="total"><td>합계</td><td>5,101억원</td><td>5,401억원</td><td class="up">+300억원</td><td>사업수입 5.9% 증가</td></tr>
-        <tr class="group"><td colspan="5">사업비</td></tr>
-        <tr class="total"><td>합계</td><td>4,653억원</td><td>4,349억원</td><td class="down">−304억원</td><td>총 사업비 6.5% 절감</td></tr>
-        <tr><td>도급공사비</td><td>3,417억원<small>@376만원</small></td><td>2,909억원<small>@332만원</small></td><td class="down">−508억원</td><td>공사비 절감</td></tr>
-        <tr><td>기타 사업비</td><td>1,236억원</td><td>1,280억원</td><td class="neu">+44억원</td><td></td></tr>
-        <tr><td>신탁보수</td><td>—</td><td>160억원</td><td class="neu">+160억원</td><td></td></tr>
-        <tr class="result"><td>비례율</td><td>51.28%</td><td>120.37%</td><td>+69.09%p</td><td>조합원 분담금 감소</td></tr>
-      </tbody>
-    </table>
+    <div class="table-card reveal">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>조합방식<small>사업재개 가정</small></th>
+              <th>신탁방식<small>최종 관리처분인가</small></th>
+              <th>차이</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="5">사업 수입</td></tr>
+            <tr class="total"><td>합계</td><td>5,101억원</td><td>5,401억원</td><td class="up">+300억원</td><td>사업수입 5.9% 증가</td></tr>
+            <tr class="group"><td colspan="5">사업비</td></tr>
+            <tr class="total"><td>합계</td><td>4,653억원</td><td>4,349억원</td><td class="down">−304억원</td><td>총 사업비 6.5% 절감</td></tr>
+            <tr><td>도급공사비</td><td>3,417억원<small>@376만원</small></td><td>2,909억원<small>@332만원</small></td><td class="down">−508억원</td><td>공사비 절감</td></tr>
+            <tr><td>기타 사업비</td><td>1,236억원</td><td>1,280억원</td><td class="neu">+44억원</td><td></td></tr>
+            <tr><td>신탁보수</td><td>—</td><td>160억원</td><td class="neu">+160억원</td><td></td></tr>
+            <tr class="result"><td>비례율</td><td>51.28%</td><td>120.37%</td><td>+69.09%p</td><td>조합원 분담금 감소</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+
     <p class="note reveal">※ 조합방식 수치는 사업재개를 가정해 재산정한 값이며, 조합의 최초 관리처분 비례율은 104.05%입니다.<br>※ 출처: 「관리처분계획인가 고시문(용운주공 아파트 재건축)」, 당사 관리처분 최종자료(분양대상 조합원 924세대)</p>
   </div>
 </section>
 
-<!-- TIMELINE -->
-<section class="sec">
+<!-- =========================================================
+     ACT 5: SCROLL-DRIVEN 4-PHASE TIMELINE
+     ========================================================= -->
+<section class="sec" id="timeline">
   <div class="sec-inner">
     <div class="sec-head reveal">
       <div class="sec-eyebrow">추진 경과</div>
       <h2 class="sec-title">사업의 흐름</h2>
       <div class="ci-line"></div>
     </div>
-    <div class="phases reveal">
-      <div class="ph">
-        <div class="n">01</div>
-        <div class="p">조합 추진기</div>
-        <div class="e">조합설립 및 사업추진 착수</div>
-        <div class="d">조합설립인가 후 재건축사업 추진 — 수익성 부족으로 사업 정체 지속</div>
+
+    <div class="tl-wrap" id="timelineWrap">
+      <div class="tl-rail"><div class="tl-rail-fill" id="tlRailFill"></div></div>
+
+      <div class="tl-item reveal">
+        <span class="tl-node node-fail"></span>
+        <div class="tl-step-col"><div class="st-num">PHASE 01</div><div class="st-phase">조합 추진기</div></div>
+        <div>
+          <div class="tl-mark"><span class="tl-title">조합설립 및 사업추진 착수</span><span class="tag tag-err">사업 정체</span></div>
+          <p class="tl-desc">조합설립인가 후 재건축사업 추진 — <strong>수익성 부족으로 사업 정체</strong>가 지속되며 사업 재개에 난항을 겪었습니다.</p>
+        </div>
       </div>
-      <div class="ph turn">
-        <div class="n">02 · 전환점</div>
-        <div class="p">신탁 전환</div>
-        <div class="e">한국토지신탁으로 사업시행자 전환</div>
-        <div class="d">도정법 제27조 제1항 제3호에 의거 신탁업자 사업시행자 지정</div>
+
+      <div class="tl-item turn reveal">
+        <span class="tl-node node-turn"></span>
+        <div class="tl-step-col"><div class="st-num">PHASE 02 · 전환점</div><div class="st-phase">사업대행자 지정</div></div>
+        <div>
+          <div class="tl-mark"><span class="tl-title">한국토지신탁 사업대행자 지정</span><span class="tag tag-info">KOREIT SOLUTION</span></div>
+          <p class="tl-desc"><strong>2016년 12월 16일 한국토지신탁이 사업대행자로 지정</strong>됐습니다.<sup>※</sup> 투명하고 전문적인 신탁방식 정비사업으로 전환하며 사업 정상화의 물꼬를 텄습니다.</p>
+        </div>
       </div>
-      <div class="ph">
-        <div class="n">03</div>
-        <div class="p">사업 재개</div>
-        <div class="e">사업시행계획인가 획득 및 착공</div>
-        <div class="d">공사비 재산정, 분양단가 조정, 사업비 구조 최적화로 수익성 확보</div>
+
+      <div class="tl-item reveal">
+        <span class="tl-node node-done"></span>
+        <div class="tl-step-col"><div class="st-num">PHASE 03</div><div class="st-phase">사업 재개</div></div>
+        <div>
+          <div class="tl-mark"><span class="tl-title">사업시행계획인가 획득 및 착공</span><span class="tag tag-ok">수익성 확보</span></div>
+          <p class="tl-desc"><strong>공사비 재산정(@376만원→@332만원), 분양단가 조정, 사업비 구조 최적화</strong>를 통해 수입 증가와 비용 절감을 동시에 실현하며 안정적으로 착공·분양을 추진했습니다.</p>
+        </div>
       </div>
-      <div class="ph">
-        <div class="n">04</div>
-        <div class="p">준공</div>
-        <div class="e">2,267세대 준공 완료</div>
-        <div class="d">부동산신탁회사 최초 재건축 준공<sup>※</sup> — 조합원 분담금 절감 실현</div>
+
+      <div class="tl-item final reveal">
+        <span class="tl-node node-done"></span>
+        <div class="tl-step-col"><div class="st-num">PHASE 04</div><div class="st-phase">준공</div></div>
+        <div>
+          <div class="tl-mark"><span class="tl-title">2,267세대 준공 완료</span><span class="tag tag-ok">대단지 준공 완료</span></div>
+          <p class="tl-desc"><strong>2,267세대 대단지 재건축 준공 완료</strong> — 비례율 <strong>120.37%</strong>, 조합원 1인당 <strong>약 +6,500만원 추가 수익</strong>으로 조합원 분담금 절감을 실현했습니다.</p>
+        </div>
       </div>
     </div>
-    <p class="note reveal">※ 출처: 당사 사업보고서 — "당사는 부동산신탁회사 최초로 '대전 용운 재건축사업'의 사업대행자로 참여하여 착공부터 분양까지 성공적으로 완료한 바 있습니다."</p>
+
+    <p class="note reveal">※ 출처: 대전광역시 동구 고시 제2016-147호 제2·5·6항 (사업시행자: 조합, 사업대행자: 한국토지신탁)</p>
   </div>
 </section>
 
-<!-- QUOTE -->
-<section class="sec alt">
-  <div class="quote reveal">
-    <p>신탁방식 정비사업이 조합원에게 실질적 이익을 돌려줄 수 있음을 입증한, 도시정비사업의 새로운 기준입니다.</p>
+<!-- =========================================================
+     ACT 6: FINALE — REAL 2020.12 COMPLETED AERIAL PHOTOGRAPH
+     ========================================================= -->
+<section class="finale-stage" id="finaleStage">
+  <div class="finale-world" aria-hidden="true">
+    <div class="p-layer" id="finBg" style="z-index:1;">
+      <img src="assets_real/yongwoon_complete_wide.jpg" alt="대전 용운주공 재건축(e편한세상 대전에코포레) 2020년 12월 실제 완공 전경">
+    </div>
+    <div class="p-layer finale-vignette"></div>
+  </div>
+
+  <div class="finale-quote reveal">
+    <div class="fq-badge">한국토지신탁 정비사업</div>
+    <p>“신탁방식 정비사업이 조합원에게 실질적 이익을 돌려줄 수 있음을 입증한,<br>도시정비사업의 새로운 기준입니다.”</p>
     <cite>한국토지신탁 도시재생지원팀</cite>
   </div>
+
+  <div class="finale-caption">대전 용운주공 재건축(e편한세상 대전에코포레) 실제 완공 전경 (2020.12) · 2,267세대 준공 완료</div>
 </section>
 
 <footer>
@@ -435,26 +1259,224 @@ thead th small { display: block; font-size: 11px; font-weight: 300; color: var(-
 </footer>
 
 <script>
+// 1. KPI Count-Up (Integer & Decimal)
 function countUp(el) {
-  const target = parseInt(el.dataset.count), suffix = el.dataset.suffix || '';
-  const start = performance.now(), duration = 1400;
+  if (el.dataset.counted) return;
+  el.dataset.counted = '1';
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const start = performance.now();
+  const duration = 1350;
+
+  if (el.dataset.decimal) {
+    const target = parseFloat(el.dataset.decimal);
+    function stepDec(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = prefix + (target * eased).toFixed(2) + suffix;
+      if (p < 1) requestAnimationFrame(stepDec);
+    }
+    requestAnimationFrame(stepDec);
+    return;
+  }
+
+  const target = parseInt(el.dataset.count, 10);
   function step(now) {
-    const p = Math.min((now - start) / duration, 1), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = Math.round(target * e).toLocaleString() + suffix;
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 4);
+    el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
     if (p < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
+
+window.addEventListener('load', () => {
+  setTimeout(() => document.querySelectorAll('.hero-kpis [data-count], .hero-kpis [data-decimal]').forEach(countUp), 250);
+});
+
+// 2. Scroll Reveal Observer
 const io = new IntersectionObserver((entries) => {
   entries.forEach(en => {
     if (!en.isIntersecting) return;
     en.target.classList.add('visible');
-    en.target.querySelectorAll('[data-count]').forEach(countUp);
+    en.target.querySelectorAll('[data-count], [data-decimal]').forEach(countUp);
     io.unobserve(en.target);
   });
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-window.addEventListener('load', () => setTimeout(() => document.querySelectorAll('.hero [data-count]').forEach(countUp), 300));
+
+// 3. Seamless 2.5D Parallax Engine
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const header = document.getElementById('siteHeader');
+const progressBar = document.getElementById('scrollProgress');
+const heroStage = document.getElementById('heroStage');
+const lockedHeroLayers = [...heroStage.querySelectorAll('[data-lock="scene"]')];
+const heroBehindType = document.getElementById('heroBehindType');
+const tlWrap = document.getElementById('timelineWrap');
+const tlFill = document.getElementById('tlRailFill');
+const finaleStage = document.getElementById('finaleStage');
+const finBg = document.getElementById('finBg');
+
+let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+if (!prefersReduced) {
+  window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+}
+
+function updateMotion() {
+  const sy = window.scrollY;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (maxScroll > 0 ? (sy / maxScroll) * 100 : 0) + '%';
+
+  if (sy > 80) header.classList.add('scrolled');
+  else header.classList.remove('scrolled');
+
+  if (tlWrap && tlFill) {
+    const r = tlWrap.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const pct = Math.max(0, Math.min(1, (vh * 0.65 - r.top) / Math.max(1, r.height)));
+    tlFill.style.height = (pct * 100).toFixed(1) + '%';
+  }
+
+  if (!prefersReduced) {
+    curX += (mouseX - curX) * 0.08;
+    curY += (mouseY - curY) * 0.08;
+
+    const heroH = heroStage.offsetHeight || 900;
+    if (sy < heroH * 1.3) {
+      const sr = sy / heroH;
+      const sceneX = (-curX * 12).toFixed(1);
+      const sceneY = (-curY * 7 - sr * 48).toFixed(1);
+      const sceneTf = `translate3d(${sceneX}px, ${sceneY}px, 0) scale(1.05)`;
+      lockedHeroLayers.forEach(el => { el.style.transform = sceneTf; });
+
+      const typeX = (-curX * 28).toFixed(1);
+      const typeY = (-curY * 14 + sr * 115).toFixed(1);
+      heroBehindType.style.transform = `translate3d(${typeX}px, ${typeY}px, 0)`;
+    }
+
+    if (finaleStage && finBg) {
+      const fr = finaleStage.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (fr.top < vh && fr.bottom > 0) {
+        const p = (vh - fr.top) / (vh + fr.height);
+        finBg.style.transform = `translate3d(${(-curX * 10).toFixed(1)}px, ${((p - 0.5) * 44).toFixed(1)}px, 0) scale(1.07)`;
+      }
+    }
+  }
+  requestAnimationFrame(updateMotion);
+}
+requestAnimationFrame(updateMotion);
+
+// 4. Interactive 4-Tab Showcase + Lightbox Zoom
+const platesData = [
+  {
+    badge: '분석 자료 01 · 604억원 가치 창출 브리지',
+    title: '도급공사비 508억 절감과 수입 300억 증대의 동시 실현',
+    body: '총 사업비에서 신탁보수(160억)와 기타 사업비(+44억)가 반영되었음에도, 도급공사비를 508억원 낮춰 총 사업비를 304억원 절감했고 사업수입 300억원 증가를 더해 604억원의 차이를 만들었습니다.',
+    caption: '<strong>재무 구조 분석 · 최종 관리처분인가 기준</strong> — 수입 +300억 · 공사비 −508억 · 기타/신탁보수 +204억 = 순개선 +604억',
+    hint: '탭을 눌러 실사·배치도 확인',
+    mLbl1: '도급공사비 절감', mVal1: '−508억원',
+    mLbl2: '비례율 상승폭', mVal2: '+69.09%p',
+    zoomable: false
+  },
+  {
+    badge: '분석 자료 02 · 실제 완공 전경 (2020.12)',
+    title: '2,267세대 대단지로 완성된 e편한세상 대전에코포레',
+    body: '수익성 부족으로 장기간 정체되었던 대전 용운주공 재건축이 한국토지신탁 참여 이후 착공·분양을 거쳐 2,267세대 대단지로 성공적으로 준공되었습니다.',
+    caption: '<strong>실제 완공 드론 사진 · 2020.12.31</strong> — 대전 용운주공 재건축(e편한세상 대전에코포레) 전경',
+    hint: '사진 클릭 시 크게 보기',
+    mLbl1: '최종 준공 규모', mVal1: '2,267세대',
+    mLbl2: '신탁방식 비례율', mVal2: '120.37%',
+    zoomable: true
+  },
+  {
+    badge: '분석 자료 03 · 실제 완공 주동 (2020.12)',
+    title: '공사비 절감과 주거 품질을 함께 지켜낸 현장 관리',
+    body: '3.3㎡당 도급공사비를 376만원에서 332만원으로 합리화하면서도, 단지 내 조경·보행 동선과 브랜드 외관을 충실히 구현해 조합원 만족도와 사업성을 동시에 높였습니다.',
+    caption: '<strong>실제 완공 주동 사진 · 2020.12.31</strong> — 주동 외관 및 단지 조경 완공 모습',
+    hint: '사진 클릭 시 크게 보기',
+    mLbl1: '도급공사비 단가', mVal1: '@332만원',
+    mLbl2: '조합원 1인당 추가수익', mVal2: '약 +6,500만원',
+    zoomable: true
+  },
+  {
+    badge: '분석 자료 04 · 공식 단지 배치도',
+    title: '중앙 수경·커뮤니티를 품은 2,267세대 단지 배치',
+    body: '단지 중앙에 연못·수경시설과 커뮤니티·어린이집을 배치하고 남향 위주의 주동 배치와 순환 산책로를 구성해 대단지 쾌적성과 분양 경쟁력을 확보했습니다.',
+    caption: '<strong>공식 단지 배치도</strong> — 중앙 수경시설·커뮤니티 및 전체 주동 배치 계획',
+    hint: '도면 클릭 시 크게 보기',
+    mLbl1: '신탁방식 비례율', mVal1: '120.37%',
+    mLbl2: '분양대상 조합원', mVal2: '924세대',
+    zoomable: true
+  }
+];
+
+const plateTabs = [...document.querySelectorAll('.plate-tab')];
+const plateSlides = [...document.querySelectorAll('.plate-slide')];
+const plateCanvas = document.getElementById('plateCanvas');
+const plateCaption = document.getElementById('plateCaption');
+const plateHint = document.getElementById('plateHint');
+const openZoomBtn = document.getElementById('openZoomBtn');
+const pscBadge = document.getElementById('pscBadge');
+const pscTitle = document.getElementById('pscTitle');
+const pscBody = document.getElementById('pscBody');
+const mLbl1 = document.getElementById('mLbl1');
+const mVal1 = document.getElementById('mVal1');
+const mLbl2 = document.getElementById('mLbl2');
+const mVal2 = document.getElementById('mVal2');
+let currentPlate = 0;
+
+function selectPlate(idx) {
+  currentPlate = idx;
+  const d = platesData[idx];
+  plateTabs.forEach((b, i) => b.classList.toggle('active', i === idx));
+  plateSlides.forEach((sl, i) => sl.classList.toggle('active', i === idx));
+  plateCanvas.classList.toggle('clickable', d.zoomable);
+  openZoomBtn.classList.toggle('hidden', !d.zoomable);
+  plateCaption.innerHTML = d.caption;
+  plateHint.textContent = d.hint;
+  pscBadge.textContent = d.badge;
+  pscTitle.textContent = d.title;
+  pscBody.textContent = d.body;
+  mLbl1.textContent = d.mLbl1;
+  mVal1.textContent = d.mVal1;
+  mLbl2.textContent = d.mLbl2;
+  mVal2.textContent = d.mVal2;
+}
+plateTabs.forEach(btn => btn.addEventListener('click', () => selectPlate(parseInt(btn.dataset.plate, 10))));
+
+// Subtle 2.5D tilt on plateStage hover
+const plateStage = document.getElementById('plateStage');
+if (!prefersReduced && plateStage) {
+  plateStage.addEventListener('mousemove', (e) => {
+    const r = plateStage.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    plateStage.style.transform = `perspective(1200px) rotateY(${(nx * 3.5).toFixed(2)}deg) rotateX(${(-ny * 3.0).toFixed(2)}deg)`;
+  });
+  plateStage.addEventListener('mouseleave', () => {
+    plateStage.style.transform = 'none';
+  });
+}
+
+// Lightbox Zoom
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+function openZoom() {
+  if (!platesData[currentPlate].zoomable) return;
+  const img = plateSlides[currentPlate].querySelector('img');
+  if (!img) return;
+  lightboxImg.src = img.src;
+  lightbox.classList.add('open');
+}
+openZoomBtn.addEventListener('click', openZoom);
+plateCanvas.addEventListener('click', openZoom);
+document.getElementById('closeLightbox').addEventListener('click', () => lightbox.classList.remove('open'));
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
 </script>
 </body>
 </html>
